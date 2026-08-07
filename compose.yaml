@@ -1,7 +1,40 @@
 ﻿services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: assignment_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-assignment_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   assignment_submission_management_system:
     image: assignment_submission_management_system
     build:
       context: .
       dockerfile: Assignment_Submission_Management_System/Dockerfile
+    container_name: assignment_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=${DB_NAME:-assignment_db};Username=${DB_USER:-postgres};Password=${DB_PASSWORD:-postgres}
+      - JWT__Secret=${JWT_SECRET:-supersecretkey}
+      - JWT__Issuer=${JWT_ISSUER:-your_issuer}
+      - JWT__Audience=${JWT_AUDIENCE:-your_audience}
+    ports:
+      - "5000:8080"
+      - "5001:8081"
+    # volumes:   # REMOVED – do not mount ./backend over /app
 
+volumes:
+  postgres_data:

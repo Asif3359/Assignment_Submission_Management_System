@@ -1,48 +1,133 @@
-namespace Assignment_Submission_Management_System;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using System.Text;
+using Assignment_Submission_Management_System.Data;
+using Assignment_Submission_Management_System.Interfaces.Repositories;
+using Assignment_Submission_Management_System.Interfaces.Services;
+using Assignment_Submission_Management_System.Repositories;
+using Assignment_Submission_Management_System.Services;
 
-public class Program
+namespace Assignment_Submission_Management_System
 {
-    public static void Main(string[] args)
+    public class Program
     {
-        var builder = WebApplication.CreateBuilder(args);
-
-        // Add services to the container.
-        builder.Services.AddAuthorization();
-
-        // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-        builder.Services.AddOpenApi();
-
-        var app = builder.Build();
-
-        // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
+        public static async Task Main(string[] args)
         {
-            app.MapOpenApi();
-        }
+            var builder = WebApplication.CreateBuilder(args);
 
-        app.UseHttpsRedirection();
+            // ---- Add services to the container ----
 
-        app.UseAuthorization();
+            builder.Services.AddControllers();
+            builder.Services.AddAuthorization();
 
-        var summaries = new[]
-        {
-            "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-        };
+            // ---- Database ----
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-        app.MapGet("/weatherforecast", (HttpContext httpContext) =>
+            // ---- JWT Authentication ----
+            var jwtSecret = builder.Configuration["JWT:Secret"]
+                            ?? throw new InvalidOperationException("JWT Secret is not configured.");
+            var key = Encoding.ASCII.GetBytes(jwtSecret);
+
+            builder.Services.AddAuthentication(options =>
             {
-                var forecast = Enumerable.Range(1, 5).Select(index =>
-                        new WeatherForecast
-                        {
-                            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                            TemperatureC = Random.Shared.Next(-20, 55),
-                            Summary = summaries[Random.Shared.Next(summaries.Length)]
-                        })
-                    .ToArray();
-                return forecast;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .WithName("GetWeatherForecast");
+            .AddJwtBearer(options =>
+            {
+                options.RequireHttpsMetadata = false;
+                options.SaveToken = true;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
 
-        app.Run();
+            // ---- AutoMapper ----
+            builder.Services.AddAutoMapper(typeof(Program));
+
+            // ---- Repositories & Services ----
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IClassService, ClassService>();
+            // Later add more services here, e.g.:
+            // builder.Services.AddScoped<ISubjectService, SubjectService>();
+
+            // ---- Swagger ----
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Assignment Submission API",
+                    Version = "v1",
+                    Description = "Role-based assignment management system for schools/colleges"
+                });
+
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter 'Bearer' followed by a space and your JWT token.\nExample: \"Bearer abc123...\""
+                });
+
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
+            });
+
+            // ---- Build the app ----
+            var app = builder.Build();
+
+            // ---- Configure the HTTP request pipeline ----
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Assignment Submission API v1");
+                });
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.MapControllers();
+
+            // ---- Apply migrations and seed data ----
+            using (var scope = app.Services.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                await dbContext.Database.MigrateAsync();
+
+                // Optional seed
+                // await DbInitializer.InitializeAsync(dbContext);
+            }
+
+            app.Run();
+        }
     }
 }
