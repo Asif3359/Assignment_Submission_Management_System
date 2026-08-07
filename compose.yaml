@@ -1,0 +1,7 @@
+﻿services:
+  assignment_submission_management_system:
+    image: assignment_submission_management_system
+    build:
+      context: .
+      dockerfile: Assignment_Submission_Management_System/Dockerfile
+
