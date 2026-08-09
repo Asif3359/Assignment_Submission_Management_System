@@ -99,8 +99,8 @@ export function RegisterForm() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Student">Student</SelectItem>
-                      <SelectItem value="Teacher">Teacher</SelectItem>
-                      <SelectItem value="Admin">Admin</SelectItem>
+                      {/* <SelectItem value="Teacher">Teacher</SelectItem>
+                      <SelectItem value="Admin">Admin</SelectItem> */}
                     </SelectContent>
                   </Select>
                 )}
