@@ -128,7 +128,9 @@ namespace Assignment_Submission_Management_System
             app.UseCors("AllowAll");
 
             // ---- Configure the HTTP request pipeline ----
-            if (app.Environment.IsDevelopment())
+            var enableSwagger = builder.Configuration.GetValue<bool>("EnableSwagger", false);
+
+            if (app.Environment.IsDevelopment() || enableSwagger)
             {
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
