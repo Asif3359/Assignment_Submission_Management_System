@@ -18,13 +18,22 @@ namespace Assignment_Submission_Management_System
             var builder = WebApplication.CreateBuilder(args);
 
             // ---- Add services to the container ----
-
             builder.Services.AddControllers();
             builder.Services.AddAuthorization();
 
             // ---- Database ----
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+            if (builder.Environment.IsEnvironment("Testing"))
+            {
+                // Use In‑Memory for testing (no PostgreSQL required)
+                builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseInMemoryDatabase("TestDb"));
+            }
+            else
+            {
+                // Use PostgreSQL for development/production
+                builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+            }
 
             // ---- JWT Authentication ----
             var jwtSecret = builder.Configuration["JWT:Secret"]
@@ -57,8 +66,13 @@ namespace Assignment_Submission_Management_System
             // ---- Repositories & Services ----
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IClassService, ClassService>();
-            // Later add more services here, e.g.:
-            // builder.Services.AddScoped<ISubjectService, SubjectService>();
+            builder.Services.AddScoped<ISubjectService, SubjectService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IAssignmentService, AssignmentService>();
+            builder.Services.AddScoped<ITeacherAssignmentService, TeacherAssignmentService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ISubmissionService, SubmissionService>();
+            builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 
             // ---- Swagger ----
             builder.Services.AddEndpointsApiExplorer();
@@ -96,9 +110,22 @@ namespace Assignment_Submission_Management_System
                     }
                 });
             });
+            
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll",
+                    policy =>
+                    {
+                        policy.AllowAnyOrigin()
+                            .AllowAnyMethod()
+                            .AllowAnyHeader();
+                    });
+            });
+
 
             // ---- Build the app ----
             var app = builder.Build();
+            app.UseCors("AllowAll");
 
             // ---- Configure the HTTP request pipeline ----
             if (app.Environment.IsDevelopment())
@@ -111,20 +138,21 @@ namespace Assignment_Submission_Management_System
             }
 
             app.UseHttpsRedirection();
-
             app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapControllers();
 
-            // ---- Apply migrations and seed data ----
-            using (var scope = app.Services.CreateScope())
+            // ---- Apply migrations and seed data (skip for Testing) ----
+            if (!app.Environment.IsEnvironment("Testing"))
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                await dbContext.Database.MigrateAsync();
+                using (var scope = app.Services.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                    await dbContext.Database.MigrateAsync();
 
-                // Optional seed
-                // await DbInitializer.InitializeAsync(dbContext);
+                    // Optional seed
+                    // await DbInitializer.InitializeAsync(dbContext);
+                }
             }
 
             app.Run();

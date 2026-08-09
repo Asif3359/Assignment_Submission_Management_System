@@ -17,6 +17,8 @@ namespace Assignment_Submission_Management_System.Data
         public DbSet<TeacherAssignment> TeacherAssignments { get; set; }
         public DbSet<Assignment> Assignments { get; set; }
         public DbSet<Submission> Submissions { get; set; }
+        public DbSet<StudentClass> StudentClasses { get; set; }   // <-- NEW
+        public DbSet<EnrollmentRequest> EnrollmentRequests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +36,11 @@ namespace Assignment_Submission_Management_System.Data
                 .HasIndex(s => new { s.AssignmentId, s.StudentId })
                 .IsUnique();
 
+            // 3. A student can be enrolled in the same class only once.
+            modelBuilder.Entity<StudentClass>()
+                .HasIndex(sc => new { sc.StudentId, sc.ClassId })
+                .IsUnique();
+
             // ---- Indexes for Performance ----
 
             // Frequently queried columns
@@ -41,8 +48,8 @@ namespace Assignment_Submission_Management_System.Data
                 .HasIndex(u => u.Email)
                 .IsUnique();
 
-            modelBuilder.Entity<User>()
-                .HasIndex(u => u.ClassId);   // for filtering students by class
+            // Remove old ClassId index – no longer a column on User.
+            // modelBuilder.Entity<User>().HasIndex(u => u.ClassId);   // REMOVE
 
             modelBuilder.Entity<Assignment>()
                 .HasIndex(a => new { a.ClassId, a.SubjectId });
@@ -61,19 +68,32 @@ namespace Assignment_Submission_Management_System.Data
 
             // ---- Relationships ----
 
-            // User (Student) -> Class (many-to-one)
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.Class)
-                .WithMany(c => c.Students)
-                .HasForeignKey(u => u.ClassId)
-                .OnDelete(DeleteBehavior.SetNull);   // if a class is deleted, students' ClassId becomes null
+            // ---- StudentClass relationships (many-to-many) ----
+            modelBuilder.Entity<StudentClass>()
+                .HasOne(sc => sc.Student)
+                .WithMany(u => u.StudentClasses)
+                .HasForeignKey(sc => sc.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // TeacherAssignment relationships
+            modelBuilder.Entity<StudentClass>()
+                .HasOne(sc => sc.Class)
+                .WithMany(c => c.StudentClasses)
+                .HasForeignKey(sc => sc.ClassId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ---- REMOVE the old User ↔ Class relationship ----
+            // modelBuilder.Entity<User>()
+            //     .HasOne(u => u.Class)
+            //     .WithMany(c => c.Students)
+            //     .HasForeignKey(u => u.ClassId)
+            //     .OnDelete(DeleteBehavior.SetNull);
+
+            // ---- TeacherAssignment relationships (unchanged) ----
             modelBuilder.Entity<TeacherAssignment>()
                 .HasOne(ta => ta.Teacher)
                 .WithMany(u => u.TeacherAssignments)
                 .HasForeignKey(ta => ta.TeacherId)
-                .OnDelete(DeleteBehavior.Restrict);   // avoid accidental deletion of teachers with assignments
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<TeacherAssignment>()
                 .HasOne(ta => ta.Class)
@@ -87,12 +107,12 @@ namespace Assignment_Submission_Management_System.Data
                 .HasForeignKey(ta => ta.SubjectId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Assignment relationships
+            // ---- Assignment relationships (unchanged) ----
             modelBuilder.Entity<Assignment>()
                 .HasOne(a => a.Teacher)
                 .WithMany(u => u.CreatedAssignments)
                 .HasForeignKey(a => a.TeacherId)
-                .OnDelete(DeleteBehavior.Restrict);   // prevent orphan assignments if teacher is deleted
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Assignment>()
                 .HasOne(a => a.Class)
@@ -106,21 +126,22 @@ namespace Assignment_Submission_Management_System.Data
                 .HasForeignKey(a => a.SubjectId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Submission relationships
+            // ---- Submission relationships (unchanged) ----
             modelBuilder.Entity<Submission>()
                 .HasOne(s => s.Assignment)
                 .WithMany(a => a.Submissions)
                 .HasForeignKey(s => s.AssignmentId)
-                .OnDelete(DeleteBehavior.Restrict);   // don't cascade delete submissions if assignment is removed
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Submission>()
                 .HasOne(s => s.Student)
                 .WithMany(u => u.Submissions)
                 .HasForeignKey(s => s.StudentId)
-                .OnDelete(DeleteBehavior.Restrict);   // preserve submissions if student is deleted
-
-            // ---- Seed Data (optional) ----
-            // You can add seed data here or in a separate DbInitializer class.
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            modelBuilder.Entity<EnrollmentRequest>()
+                .HasIndex(er => new { er.StudentId, er.ClassId })
+                .IsUnique(); // optional: prevent duplicate pending requests
         }
     }
 }

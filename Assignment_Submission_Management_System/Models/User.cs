@@ -22,9 +22,6 @@ namespace Assignment_Submission_Management_System.Models
         [Required]
         public Role Role { get; set; }
 
-        // For students only (nullable)
-        public long? ClassId { get; set; }
-
         [Required]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -32,9 +29,9 @@ namespace Assignment_Submission_Management_System.Models
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigation properties
-        public Class? Class { get; set; }                     // Student's class
         public ICollection<TeacherAssignment> TeacherAssignments { get; set; } = new List<TeacherAssignment>();
         public ICollection<Assignment> CreatedAssignments { get; set; } = new List<Assignment>();
         public ICollection<Submission> Submissions { get; set; } = new List<Submission>();
+        public ICollection<StudentClass> StudentClasses { get; set; } = new List<StudentClass>();
     }
 }

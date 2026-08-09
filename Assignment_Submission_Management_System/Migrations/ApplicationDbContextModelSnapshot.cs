@@ -103,6 +103,66 @@ namespace Assignment_Submission_Management_System.Migrations
                     b.ToTable("Classes");
                 });
 
+            modelBuilder.Entity("Assignment_Submission_Management_System.Models.EnrollmentRequest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ClassId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("StudentId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("EnrollmentRequests");
+                });
+
+            modelBuilder.Entity("Assignment_Submission_Management_System.Models.StudentClass", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ClassId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StudentId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassId");
+
+                    b.HasIndex("StudentId", "ClassId")
+                        .IsUnique();
+
+                    b.ToTable("StudentClasses");
+                });
+
             modelBuilder.Entity("Assignment_Submission_Management_System.Models.Subject", b =>
                 {
                     b.Property<long>("Id")
@@ -216,9 +276,6 @@ namespace Assignment_Submission_Management_System.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<long?>("ClassId")
-                        .HasColumnType("bigint");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -243,8 +300,6 @@ namespace Assignment_Submission_Management_System.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ClassId");
 
                     b.HasIndex("Email")
                         .IsUnique();
@@ -277,6 +332,44 @@ namespace Assignment_Submission_Management_System.Migrations
                     b.Navigation("Subject");
 
                     b.Navigation("Teacher");
+                });
+
+            modelBuilder.Entity("Assignment_Submission_Management_System.Models.EnrollmentRequest", b =>
+                {
+                    b.HasOne("Assignment_Submission_Management_System.Models.Class", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Assignment_Submission_Management_System.Models.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("Assignment_Submission_Management_System.Models.StudentClass", b =>
+                {
+                    b.HasOne("Assignment_Submission_Management_System.Models.Class", "Class")
+                        .WithMany("StudentClasses")
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Assignment_Submission_Management_System.Models.User", "Student")
+                        .WithMany("StudentClasses")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Class");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Assignment_Submission_Management_System.Models.Submission", b =>
@@ -325,16 +418,6 @@ namespace Assignment_Submission_Management_System.Migrations
                     b.Navigation("Teacher");
                 });
 
-            modelBuilder.Entity("Assignment_Submission_Management_System.Models.User", b =>
-                {
-                    b.HasOne("Assignment_Submission_Management_System.Models.Class", "Class")
-                        .WithMany("Students")
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Class");
-                });
-
             modelBuilder.Entity("Assignment_Submission_Management_System.Models.Assignment", b =>
                 {
                     b.Navigation("Submissions");
@@ -344,7 +427,7 @@ namespace Assignment_Submission_Management_System.Migrations
                 {
                     b.Navigation("Assignments");
 
-                    b.Navigation("Students");
+                    b.Navigation("StudentClasses");
 
                     b.Navigation("TeacherAssignments");
                 });
@@ -359,6 +442,8 @@ namespace Assignment_Submission_Management_System.Migrations
             modelBuilder.Entity("Assignment_Submission_Management_System.Models.User", b =>
                 {
                     b.Navigation("CreatedAssignments");
+
+                    b.Navigation("StudentClasses");
 
                     b.Navigation("Submissions");
 

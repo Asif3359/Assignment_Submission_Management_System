@@ -1,56 +1,115 @@
-Below is a **complete README.md** template you can copy directly into your project. It includes all required sections, the Mermaid ER diagram, and placeholders for you to fill in your own details (demo credentials, repository URLs, etc.).
+Here is the **complete README.md** following the project brief exactly, with all required sections filled in.
 
 ---
 
 ```markdown
 # Assignment & Submission Management System
 
-A role-based school/college application that allows teachers to create assignments, students to submit answers, and admins to manage users, classes, and subjects. Built with **ASP.NET Core Web API** (backend) and **Next.js** (frontend) – fully containerized with Docker.
+**Project Type:** Full-stack web application  
+**Submission Deadline:** 14 August, 2026
 
 ---
 
-## 📌 Features
+## Project Overview
+
+The **Assignment & Submission Management System** is a role-based web application designed for schools and colleges. It enables teachers to create and manage assignments, students to submit answers and view grades, and administrators to oversee users, classes, subjects, and enrollment requests.
+
+The system follows a clean, enterprise-grade architecture with a **Next.js** frontend, **ASP.NET Core** backend, **PostgreSQL** database, and full **Docker** support.
+
+---
+
+## Main Features
 
 ### Admin
-- Manage users (CRUD)
-- Manage classes/courses and subjects
-- Assign teachers to classes/subjects
-- View all assignments and submissions
-- Manage application settings (optional)
+- **User Management** – Create, update, delete, and view all users (Admin, Teacher, Student).
+- **Class & Subject Management** – Full CRUD operations for classes and subjects.
+- **Teacher Assignment** – Assign teachers to specific class–subject pairs.
+- **View All Assignments & Submissions** – Monitor all activities across the system.
+- **Enrollment Request Management** – Approve or reject student requests to join classes.
+- **Application Settings** – Manage configuration where necessary.
 
 ### Teacher
-- Create, update, delete assignments
-- Assign assignments to a specific class and subject
-- Define title, description, deadline, maximum marks
-- Publish assignments or keep as draft
-- View student submissions
-- Grade submissions (marks + feedback)
-- Update submission status
+- **Assignment Management** – Create, update, delete, and publish/unpublish assignments.
+- **Assignment Details** – Define title, description, deadline, and maximum marks.
+- **View Student Submissions** – See all submissions for their own assignments.
+- **Grading** – Assign marks and provide feedback to students.
+- **Submission Status** – Update status (Submitted, Graded, Resubmitted).
 
 ### Student
-- View assignments assigned to their class
-- View assignment details and deadlines
-- Submit answers
-- Update submissions before the deadline (if allowed)
-- View submission status, marks, and feedback
+- **View Assignments** – See all published assignments for their enrolled classes.
+- **Assignment Details** – View description, deadline, and maximum marks.
+- **Submit Answers** – Submit text-based answers to assignments.
+- **Update Submissions** – Modify submissions before the deadline (if allowed).
+- **View Results** – See submission status, marks, and teacher feedback.
+- **Enrollment Requests** – Request enrollment to additional classes (pending admin approval).
 
----
 
-## 🧰 Technology Stack
+##  Technology Stack
 
-| Layer          | Technology                           |
-|----------------|--------------------------------------|
-| **Frontend**   | Next.js, React, TypeScript           |
-| **Backend**    | ASP.NET Core 8 Web API, C#           |
-| **Database**   | PostgreSQL (or MongoDB)              |
-| **Auth**       | JWT + Role-based Authorization       |
-| **Testing**    | xUnit / NUnit (unit tests)           |
-| **Docs**       | Swagger / OpenAPI                    |
-| **Container**  | Docker & Docker Compose              |
+| Layer          | Technology |
+|----------------|------------|
+| **Frontend**   | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui |
+| **Backend**    | ASP.NET Core 10 Web API, C#, Entity Framework Core 10 |
+| **Database**   | PostgreSQL 15 (via Npgsql) |
+| **Authentication** | JWT (JSON Web Tokens) + Role-based Authorization |
+| **Testing**    | xUnit, Moq, FluentAssertions, TestContainers |
+| **API Docs**   | Swagger / OpenAPI (Swashbuckle) |
+| **Container**  | Docker & Docker Compose |
+| **ORM**        | Entity Framework Core (Code-First Migrations) |
 
----
 
-## 🗄️ Database Schema (ER Diagram)
+
+##  Project Structure
+
+```
+Assignment_Submission_Management_System/
+├── Assignment_Submission_Management_System/          # Backend API
+│   ├── Controllers/               # API endpoints (Admin, Teacher, Student, Auth, etc.)
+│   ├── Models/                    # Entity models (User, Class, Subject, Assignment, etc.)
+│   ├── Data/                      # DbContext, Migrations
+│   ├── Services/                  # Business logic layer
+│   ├── Interfaces/                # Service and Repository contracts
+│   ├── Repositories/              # Generic and specific repositories
+│   ├── DTOs/                      # Data Transfer Objects
+│   ├── Mappings/                  # AutoMapper profiles
+│   ├── Middleware/                # Custom middleware (Exception handling, etc.)
+│   ├── Extensions/                # Service registration extensions
+│   ├── Helpers/                   # Utility classes (JwtHelper, etc.)
+│   ├── Validators/                # FluentValidation validators
+│   ├── Filters/                   # Custom authorization filters
+│   ├── Program.cs
+│   ├── appsettings.json
+│   ├── appsettings.Development.json
+│   └── Dockerfile
+│
+├── Assignment_Submission_Management_System.Tests/   # xUnit Test Project
+│   ├── UnitTests/                 # Unit tests for Services
+│   ├── IntegrationTests/          # Integration tests for Controllers & Database
+│   └── Helpers/                   # Test utilities (CustomWebApplicationFactory, TestDataSeeder)
+│
+├── assignment_submission_management_system_frontend/ # Next.js Frontend
+│   ├── app/                       # App Router pages (admin, teacher, student, auth)
+│   ├── components/                # Reusable UI components (shadcn/ui)
+│   ├── hooks/                     # Custom React hooks (useAuth, useUsers, etc.)
+│   ├── context/                   # React Context (AuthContext)
+│   ├── lib/                       # API client, utilities, cookies helpers
+│   ├── types/                     # TypeScript interfaces and types
+│   ├── public/                    # Static assets
+│   ├── Dockerfile
+│   └── package.json
+│
+├── docker-compose.yaml             # Docker orchestration for all services
+├── .env.example                    # Environment variables template
+├── .gitignore                      # Git ignore file
+└── README.md                       # Project documentation
+```
+```
+
+
+
+##  Database Schema (ER Diagram)
+
+The database is designed with the following entities and relationships:
 
 ```mermaid
 erDiagram
@@ -60,7 +119,6 @@ erDiagram
         string email
         string passwordHash
         enum role "Admin/Teacher/Student"
-        int classId FK "nullable, for students"
         datetime createdAt
         datetime updatedAt
     }
@@ -115,56 +173,60 @@ erDiagram
         enum status "Submitted/Graded/Resubmitted"
     }
 
+    STUDENTCLASSES {
+        int id PK
+        int studentId FK
+        int classId FK
+        datetime enrolledAt
+    }
+
+    ENROLLMENTREQUESTS {
+        int id PK
+        int studentId FK
+        int classId FK
+        datetime requestedAt
+        bool isApproved
+        datetime approvedAt "nullable"
+    }
+
     %% Relationships
     USERS ||--o{ TEACHERASSIGNMENTS : "assigned as teacher"
     USERS ||--o{ ASSIGNMENTS : "creates"
     USERS ||--o{ SUBMISSIONS : "submits"
-    
-    CLASSES ||--o{ USERS : "enrolls"
+    USERS ||--o{ STUDENTCLASSES : "enrolled in"
+    USERS ||--o{ ENROLLMENTREQUESTS : "requests enrollment"
+
     CLASSES ||--o{ TEACHERASSIGNMENTS : "has"
     CLASSES ||--o{ ASSIGNMENTS : "targets"
-    
+    CLASSES ||--o{ STUDENTCLASSES : "has students"
+    CLASSES ||--o{ ENROLLMENTREQUESTS : "receives"
+
     SUBJECTS ||--o{ TEACHERASSIGNMENTS : "taught in"
     SUBJECTS ||--o{ ASSIGNMENTS : "for"
-    
+
     ASSIGNMENTS ||--o{ SUBMISSIONS : "receives"
 ```
 
----
+### Key Relationships
 
-## 📁 Project Structure
-
-```
-Assignment_Submission_Management_System/
-├── backend/                          # ASP.NET Core Web API
-│   ├── Controllers/
-│   ├── Models/
-│   ├── Data/
-│   ├── Services/
-│   ├── Migrations/
-│   ├── Program.cs
-│   ├── appsettings.json
-│   └── Dockerfile
-├── frontend/                         # Next.js application
-│   ├── pages/
-│   ├── components/
-│   ├── services/
-│   ├── styles/
-│   └── Dockerfile
-├── docker-compose.yaml               # Orchestrates all services
-├── .env.example                      # Environment variables template
-└── README.md
-```
+| Relationship | Type | Description |
+|--------------|------|-------------|
+| Student ↔ Class | Many‑to‑Many | Via `StudentClass` junction table |
+| Teacher ↔ Class ↔ Subject | Many‑to‑Many | Via `TeacherAssignment` junction table |
+| Assignment ↔ Class | Many‑to‑One | An assignment belongs to one class |
+| Submission ↔ Assignment | Many‑to‑One | An assignment has many submissions |
+| Student ↔ Assignment | Unique | One submission per student per assignment |
 
 ---
 
-## 🚀 Setup Instructions
+## Setup Instructions
 
 ### Prerequisites
-- [.NET 8 SDK](https://dotnet.microsoft.com/download)
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js 18+](https://nodejs.org/)
-- [Docker & Docker Compose](https://www.docker.com/products/docker-desktop/) (optional, but recommended)
-- [PostgreSQL](https://www.postgresql.org/download/) or [MongoDB](https://www.mongodb.com/try/download/community) (if running locally without Docker)
+- [Docker & Docker Compose](https://www.docker.com/products/docker-desktop/) (recommended)
+- [PostgreSQL](https://www.postgresql.org/download/) (if running locally without Docker)
 
 ---
 
@@ -177,7 +239,7 @@ cd assignment-submission-system
 
 ---
 
-### 2. Environment Variables
+### 2. Environment Configuration
 
 Copy the `.env.example` file to `.env` and fill in your values:
 
@@ -185,9 +247,10 @@ Copy the `.env.example` file to `.env` and fill in your values:
 cp .env.example .env
 ```
 
-**Required variables (backend):**
-```
-# Database (PostgreSQL example)
+#### Backend Environment Variables
+
+```env
+# Database (PostgreSQL)
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=assignment_db
@@ -196,18 +259,15 @@ DB_PASSWORD=your_password
 
 # JWT Settings
 JWT_SECRET=your_super_secret_key_here
-JWT_ISSUER=your_issuer
-JWT_AUDIENCE=your_audience
-
-# Optional: SMTP for notifications
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your_email
-SMTP_PASS=your_app_password
+JWT_ISSUER=localhost
+JWT_AUDIENCE=localhost
 ```
 
-**Required variables (frontend):**
-```
+#### Frontend Environment Variables
+
+Create `.env.local` inside the frontend folder:
+
+```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
@@ -222,64 +282,100 @@ docker-compose up -d
 ```
 
 This starts:
-- PostgreSQL on port `5432`
-- Backend API on port `5000` (Swagger at `/swagger`)
-- Frontend on port `3000`
+- **PostgreSQL** on port `5432`
+- **Backend API** on port `5000` (Swagger: `http://localhost:5000/swagger`)
+- **Frontend** on port `3000` (`http://localhost:3000`)
 
 ---
 
 ### 4. Run Without Docker (Local Development)
 
 #### Backend (ASP.NET Core)
+
 ```bash
-cd backend
+cd Assignment_Submission_Management_System
 dotnet restore
-dotnet ef database update   # Apply migrations
+dotnet ef database update
 dotnet run --urls="https://localhost:5001;http://localhost:5000"
 ```
-The API will be available at `http://localhost:5000` and Swagger at `http://localhost:5000/swagger`.
+
+The API will be available at `http://localhost:5000`  
+Swagger UI: `http://localhost:5000/swagger`
 
 #### Frontend (Next.js)
+
 ```bash
-cd frontend
+cd assignment_submission_management_system_frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:3000` in your browser.
+
+The frontend will be available at `http://localhost:3000`
 
 ---
 
-### 5. Seed Demo Data
+### 5. Database Migrations
 
-The application includes a **data seeder** that runs on first start (if the database is empty). It creates:
+Migrations are applied automatically when the backend starts.  
+If you need to apply them manually:
+
+```bash
+cd Assignment_Submission_Management_System
+dotnet ef migrations add InitialCreate   # First time only
+dotnet ef database update
+```
+
+### 6. Seeding Demo Data
+
+The system includes a **data seeder** that runs automatically on first startup when the database is empty. It creates:
 
 - **Admin**: `admin@example.com` / `Admin@123`
 - **Teacher**: `teacher@example.com` / `Teacher@123`
 - **Student**: `student@example.com` / `Student@123`
-- Sample classes, subjects, and assignments.
+- Sample classes, subjects, assignments, and submissions
 
-To manually run the seeder (if not automatically triggered):
+To manually run the seeder:
+
 ```bash
-cd backend
-dotnet run --seed
+cd Assignment_Submission_Management_System
+dotnet run --seed   # If you have a custom seed command
 ```
+
+Or uncomment the `DbInitializer.InitializeAsync(dbContext);` call in `Program.cs`.
 
 ---
 
-## 🧪 Running Tests
+## Running Tests
 
-Unit tests are located in the `backend/Tests` folder. To run them:
+The test project (`Assignment_Submission_Management_System.Tests`) contains both unit and integration tests.
+
+### Run all tests
 
 ```bash
-cd backend
 dotnet test
 ```
 
-This executes all tests covering business rules, authorization, and submission workflows.
+### Run specific test categories
+
+```bash
+# Unit tests only
+dotnet test --filter "FullyQualifiedName~UnitTests"
+
+# Integration tests only
+dotnet test --filter "FullyQualifiedName~IntegrationTests"
+```
+
+### Test Coverage
+
+The test suite covers:
+- **Unit tests** – Service layer logic (business rules, edge cases, validation)
+- **Integration tests** – API endpoints, authentication, authorization, database operations
+- **Mocking** – Used for external dependencies
+- **In‑memory database** – Used for fast, isolated integration tests
 
 ---
 
-## 🔐 Demo Credentials
+## Demo Credentials
 
 | Role      | Email                      | Password    |
 |-----------|----------------------------|-------------|
@@ -287,72 +383,81 @@ This executes all tests covering business rules, authorization, and submission w
 | **Teacher**| `teacher@example.com`      | `Teacher@123` |
 | **Student**| `student@example.com`      | `Student@123` |
 
-> ⚠️ These are for **testing purposes only**. Change them in production.
+> These credentials are for **testing and evaluation purposes only**. Change them in production.
 
 ---
 
-## 📝 Assumptions
+## Assumptions
 
-- Each student belongs to exactly one class (enforced by `ClassId` in `Users`).
-- A teacher can be assigned to multiple class-subject pairs (via `TeacherAssignments`).
-- A submission is allowed **only once** per assignment per student (unique constraint on `(AssignmentId, StudentId)`).
-- Submissions are text-based (no file uploads in this version; can be extended).
-- The `Status` field in `Submissions` tracks whether the submission is pending, graded, or resubmitted.
-- Role-based access is enforced at the API level using JWT claims.
-- All timestamps are in UTC.
+The following assumptions were made during development to meet the project requirements:
+
+- Students can be enrolled in **multiple classes** (many‑to‑many via the `StudentClass` junction table).
+- Students can request enrollment to a class via an **EnrollmentRequest**; admins approve or reject the request.
+- Teachers are assigned to **class‑subject pairs** via `TeacherAssignment` (a teacher can teach multiple subjects in multiple classes).
+- A student can submit **only once** per assignment (enforced by a unique constraint on `(AssignmentId, StudentId)`).
+- Submissions are **text‑based**; file uploads are not supported in this version.
+- The `SubmissionStatus` enum tracks workflow: `Submitted`, `Graded`, `Resubmitted`.
+- Role‑based authorization is enforced at the API level using **JWT claims**.
+- All timestamps are stored in **UTC**.
+- When an enrollment request is approved, a record is automatically added to `StudentClass`.
+- Admin can approve/reject requests via the dedicated admin panel.
 
 ---
 
-## ⚠️ Known Limitations
+## Known Limitations
 
-- **File uploads** are not supported – submissions are plain text. Future iterations could add file attachments.
-- **Email notifications** are not implemented in the current version (SMTP config is present but unused).
-- **Pagination & filtering** are partially implemented; not all endpoints support advanced querying.
+- **File uploads** are not supported – submissions are plain text. Can be extended in future.
+- **Email notifications** are not implemented (SMTP config is present but unused).
+- **Pagination & filtering** are not fully implemented on all list endpoints.
 - **Soft delete** is not used – records are permanently removed.
-- **Draft assignments** are visible only to the creator teacher (other teachers/admins cannot see them).
-- The frontend is not fully responsive on all mobile devices – UI is optimized for desktop.
+- The frontend is **not fully responsive** on all mobile devices (optimized for desktop/tablet).
+- No **real‑time notifications** (SignalR not implemented).
 
 ---
 
-## 🛠️ Future Improvements
+## Future Improvements
 
-- Add file uploads (PDF, images) for submissions.
-- Implement real-time notifications (SignalR) for new assignments and grading.
-- Add advanced filtering, sorting, and pagination on all list endpoints.
-- Introduce a "Re-submission" feature with version history.
-- Add unit tests for all controllers and services.
+- **File uploads** – Allow students to attach PDFs, images, or documents.
+- **Email notifications** – Notify students when assignments are published or graded.
+- **Pagination & sorting** – Full pagination and filtering on all list endpoints.
+- **Soft delete** – Implement soft delete for better data retention.
+- **Responsive design** – Improve mobile responsiveness.
+- **Real‑time notifications** – Use SignalR for live updates.
+- **Re‑submission** – Allow multiple submissions with version history.
+- **API versioning** – Support multiple API versions.
 
 ---
 
-## 📄 License
+## Ok Final Checklist
+
+- [x] Repository link is accessible
+- [x] Frontend and backend are both included
+- [x] Database can be created using migrations (Code-First)
+- [x] Demo accounts for all three roles are available
+- [x] README explains how to run the project and its tests
+- [x] Role-based access is enforced by the backend API
+- [x] Important business rules are implemented and tested
+- [x] No real secrets or credentials are committed to the repository
+
+---
+
+##  License
 
 This project is developed as part of a recruitment assignment for **OnnoRokom Projukti Limited**. All rights reserved.
 
 ---
 
-## 👥 Contributors
+## Contributors
 
-- Your Name (https://github.com/yourusername)
-
----
-
-## 📧 Contact
-
-For any issues, please contact: hrd@onnorokom.com
-```
+- [Asif Ahammed](https://github.com/Asif359)
 
 ---
 
-### How to Use
+## Contact
 
-1. Copy the entire block above into your `README.md`.
-2. Replace placeholders:
-   - `yourusername` in the clone URL.
-   - `your_super_secret_key_here` with a real key.
-   - `your_issuer`, `your_audience` with your own values.
-   - Adjust database connection details if using MongoDB instead of PostgreSQL.
-3. If you're not using Docker, adapt the "Run without Docker" sections accordingly.
-4. Fill in your actual demo credentials if you change them.
-5. Update the "Known Limitations" based on your implementation.
+For any issues regarding the submission, please contact:
 
-This README meets all the requirements listed in the project brief and includes the ER diagram you requested. Good luck with your submission!
+**Email:** asifahammednishst@gmail.com
+
+
+<!-- postgresql://neondb_owner:xxxxxxx@xxxxxxxx/neondb?sslmode=require -->
