@@ -156,8 +156,7 @@ namespace Assignment_Submission_Management_System
                     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                     await dbContext.Database.MigrateAsync();
 
-                    // Optional seed
-                    // await DbInitializer.InitializeAsync(dbContext);
+                    await DbInitializer.InitializeAsync(dbContext);
                 }
             }
 
