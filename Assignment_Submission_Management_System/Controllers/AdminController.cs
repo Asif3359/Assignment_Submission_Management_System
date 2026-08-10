@@ -37,7 +37,7 @@ namespace Assignment_Submission_Management_System.Controllers
             _enrollmentService = enrollmentService;
         }
 
-        // ===================== USER MANAGEMENT =====================
+        //  USER MANAGEMENT 
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers() => Ok(await _userService.GetAllUsersAsync());
 
@@ -94,7 +94,7 @@ namespace Assignment_Submission_Management_System.Controllers
             return NoContent();
         }
 
-        // ===================== CLASS MANAGEMENT (Write Only) =====================
+        //  CLASS MANAGEMENT (Write Only) 
         // Note: GET endpoints are in ClassController (public read)
         [HttpPost("classes")]
         public async Task<IActionResult> CreateClass([FromBody] ClassCreateDto createDto)
@@ -125,7 +125,7 @@ namespace Assignment_Submission_Management_System.Controllers
             return NoContent();
         }
 
-        // ===================== SUBJECT MANAGEMENT (Write Only) =====================
+        //  SUBJECT MANAGEMENT (Write Only) 
         // Note: GET endpoints are in SubjectController (public read)
         [HttpPost("subjects")]
         public async Task<IActionResult> CreateSubject([FromBody] SubjectCreateDto createDto)
@@ -156,7 +156,7 @@ namespace Assignment_Submission_Management_System.Controllers
             return NoContent();
         }
 
-        // ===================== TEACHER ASSIGNMENT MANAGEMENT =====================
+        //  TEACHER ASSIGNMENT MANAGEMENT 
         [HttpPost("assign-teacher")]
         public async Task<IActionResult> AssignTeacher([FromBody] TeacherAssignmentCreateDto createDto)
         {

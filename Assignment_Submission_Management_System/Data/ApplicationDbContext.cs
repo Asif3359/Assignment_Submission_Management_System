@@ -17,7 +17,7 @@ namespace Assignment_Submission_Management_System.Data
         public DbSet<TeacherAssignment> TeacherAssignments { get; set; }
         public DbSet<Assignment> Assignments { get; set; }
         public DbSet<Submission> Submissions { get; set; }
-        public DbSet<StudentClass> StudentClasses { get; set; }   // <-- NEW
+        public DbSet<StudentClass> StudentClasses { get; set; }
         public DbSet<EnrollmentRequest> EnrollmentRequests { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -81,13 +81,6 @@ namespace Assignment_Submission_Management_System.Data
                 .HasForeignKey(sc => sc.ClassId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ---- REMOVE the old User ↔ Class relationship ----
-            // modelBuilder.Entity<User>()
-            //     .HasOne(u => u.Class)
-            //     .WithMany(c => c.Students)
-            //     .HasForeignKey(u => u.ClassId)
-            //     .OnDelete(DeleteBehavior.SetNull);
-
             // ---- TeacherAssignment relationships (unchanged) ----
             modelBuilder.Entity<TeacherAssignment>()
                 .HasOne(ta => ta.Teacher)
@@ -141,7 +134,7 @@ namespace Assignment_Submission_Management_System.Data
             
             modelBuilder.Entity<EnrollmentRequest>()
                 .HasIndex(er => new { er.StudentId, er.ClassId })
-                .IsUnique(); // optional: prevent duplicate pending requests
+                .IsUnique();
         }
     }
 }

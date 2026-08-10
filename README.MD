@@ -289,8 +289,6 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 From the project root:
 
 ```bash
-cd Assignment_Submission_Management_System
-# Uncomment Development , and comment Production
 docker compose up -d --build
 ```
 
@@ -300,7 +298,9 @@ This starts:
 - **Backend API** on port `5000` (Swagger: `http://localhost:5000/swagger`)
 - **Frontend** on port `3000` (`http://localhost:3000`)
 
-
+```bash
+Note: Sheed data auto initialized you can login now use demo credentials
+```
 
 ### 4. Run Without Docker (Local Development)
 

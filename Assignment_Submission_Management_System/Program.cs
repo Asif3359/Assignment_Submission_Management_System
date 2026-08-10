@@ -116,13 +116,13 @@ namespace Assignment_Submission_Management_System
                 options.AddPolicy("AllowFrontend", policy =>
                 {
                     policy.WithOrigins(
-                            "https://assignment-submission-management-sy-xi.vercel.app",  // your Vercel URL
-                            "http://localhost:3000",                                     // local dev frontend
-                            "https://localhost:3000"                                    // optional: if you use HTTPS locally
+                            "https://assignment-submission-management-sy-xi.vercel.app",  
+                            "http://localhost:3000",                                     
+                            "https://localhost:3000"                                    
                         )
                         .AllowAnyMethod()
                         .AllowAnyHeader()
-                        .AllowCredentials();  // if you use cookies/session (you don't, but it's fine)
+                        .AllowCredentials();  
                 });
             });
 

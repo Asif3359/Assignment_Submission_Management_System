@@ -69,7 +69,7 @@ namespace Assignment_Submission_Management_System.Services
         public async Task<ClassResponseDto> GetClassByIdAsync(long id)
         {
             var entity = await _context.Classes
-                .Include(c => c.StudentClasses)   // changed from Students
+                .Include(c => c.StudentClasses)   
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (entity == null)
@@ -81,7 +81,7 @@ namespace Assignment_Submission_Management_System.Services
         public async Task<IEnumerable<ClassResponseDto>> GetAllClassesAsync()
         {
             var entities = await _context.Classes
-                .Include(c => c.StudentClasses)   // changed from Students
+                .Include(c => c.StudentClasses)   
                 .ToListAsync();
 
             return _mapper.Map<IEnumerable<ClassResponseDto>>(entities);
