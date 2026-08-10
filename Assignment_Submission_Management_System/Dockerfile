@@ -1,4 +1,5 @@
-﻿# FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+﻿# # Development requierd
+# FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 # USER $APP_UID
 # WORKDIR /app
 # EXPOSE 8080
@@ -23,7 +24,7 @@
 # ENTRYPOINT ["dotnet", "Assignment_Submission_Management_System.dll"]
 
 
-
+# Production requierd
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 USER $APP_UID
 WORKDIR /app

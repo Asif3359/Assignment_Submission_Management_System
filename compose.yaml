@@ -1,4 +1,16 @@
 ﻿services:
+  frontend:
+    build:
+      context: ./assignment_submission_management_system_frontend
+      dockerfile: Dockerfile
+    container_name: assignment_frontend
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - assignment_submission_management_system
+
   postgres:
     image: postgres:15-alpine
     container_name: assignment_db
@@ -19,8 +31,8 @@
   assignment_submission_management_system:
     image: assignment_submission_management_system
     build:
-      context: .
-      dockerfile: Assignment_Submission_Management_System/Dockerfile
+      context: ./Assignment_Submission_Management_System   
+      dockerfile: Dockerfile                              
     container_name: assignment_api
     depends_on:
       postgres:
@@ -34,7 +46,6 @@
     ports:
       - "5000:8080"
       - "5001:8081"
-    # volumes:   # REMOVED – do not mount ./backend over /app
 
 volumes:
   postgres_data:

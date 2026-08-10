@@ -1,14 +1,19 @@
-Here is the **complete README.md** following the project brief exactly, with all required sections filled in.
-
----
-
-```markdown
 # Assignment & Submission Management System
 
 **Project Type:** Full-stack web application  
 **Submission Deadline:** 14 August, 2026
 
----
+
+
+## Live URLs
+
+| Service | URL |
+|---------|-----|
+| **Frontend** | https://assignment-submission-management-sy-xi.vercel.app |
+| **Backend API (Swagger)** | https://assignment-submission-management-system-qcoj.onrender.com/swagger/index.html |
+| **GitHub Repository** | https://github.com/Asif3359/Assignment_Submission_Management_System |
+
+
 
 ## Project Overview
 
@@ -16,7 +21,7 @@ The **Assignment & Submission Management System** is a role-based web applicatio
 
 The system follows a clean, enterprise-grade architecture with a **Next.js** frontend, **ASP.NET Core** backend, **PostgreSQL** database, and full **Docker** support.
 
----
+
 
 ## Main Features
 
@@ -44,7 +49,8 @@ The system follows a clean, enterprise-grade architecture with a **Next.js** fro
 - **Enrollment Requests** – Request enrollment to additional classes (pending admin approval).
 
 
-##  Technology Stack
+
+## Technology Stack
 
 | Layer          | Technology |
 |----------------|------------|
@@ -59,9 +65,9 @@ The system follows a clean, enterprise-grade architecture with a **Next.js** fro
 
 
 
-##  Project Structure
+## Project Structure
 
-```
+```text
 Assignment_Submission_Management_System/
 ├── Assignment_Submission_Management_System/          # Backend API
 │   ├── Controllers/               # API endpoints (Admin, Teacher, Student, Auth, etc.)
@@ -98,11 +104,10 @@ Assignment_Submission_Management_System/
 │   ├── Dockerfile
 │   └── package.json
 │
-├── docker-compose.yaml             # Docker orchestration for all services
+├── docker compose.yaml             # Docker orchestration for all services
 ├── .env.example                    # Environment variables template
 ├── .gitignore                      # Git ignore file
 └── README.md                       # Project documentation
-```
 ```
 
 
@@ -217,7 +222,7 @@ erDiagram
 | Submission ↔ Assignment | Many‑to‑One | An assignment has many submissions |
 | Student ↔ Assignment | Unique | One submission per student per assignment |
 
----
+
 
 ## Setup Instructions
 
@@ -228,16 +233,16 @@ erDiagram
 - [Docker & Docker Compose](https://www.docker.com/products/docker-desktop/) (recommended)
 - [PostgreSQL](https://www.postgresql.org/download/) (if running locally without Docker)
 
----
+
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/assignment-submission-system.git
-cd assignment-submission-system
+git clone https://github.com/Asif3359/Assignment_Submission_Management_System.git
+cd Assignment_Submission_Management_System
 ```
 
----
+
 
 ### 2. Environment Configuration
 
@@ -245,6 +250,12 @@ Copy the `.env.example` file to `.env` and fill in your values:
 
 ```bash
 cp .env.example .env
+```
+
+```bash
+# Inside Frontend Frontend Folder
+cd assignment_submission_management_system_frontend
+cp .env.local.example .env
 ```
 
 #### Backend Environment Variables
@@ -271,14 +282,21 @@ Create `.env.local` inside the frontend folder:
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
----
+
 
 ### 3. Run with Docker (Recommended)
 
 From the project root:
 
 ```bash
-docker-compose up -d
+cd Assignment_Submission_Management_System
+# Uncomment Development , and comment Production
+docker compose up -d --build
+```
+
+```bash
+cd assignment_submission_management_system_frontend
+npm run dev 
 ```
 
 This starts:
@@ -286,7 +304,7 @@ This starts:
 - **Backend API** on port `5000` (Swagger: `http://localhost:5000/swagger`)
 - **Frontend** on port `3000` (`http://localhost:3000`)
 
----
+
 
 ### 4. Run Without Docker (Local Development)
 
@@ -312,7 +330,7 @@ npm run dev
 
 The frontend will be available at `http://localhost:3000`
 
----
+
 
 ### 5. Database Migrations
 
@@ -325,6 +343,8 @@ dotnet ef migrations add InitialCreate   # First time only
 dotnet ef database update
 ```
 
+
+
 ### 6. Seeding Demo Data
 
 The system includes a **data seeder** that runs automatically on first startup when the database is empty. It creates:
@@ -334,18 +354,11 @@ The system includes a **data seeder** that runs automatically on first startup w
 - **Student**: `student@example.com` / `Student@123`
 - Sample classes, subjects, assignments, and submissions
 
-To manually run the seeder:
+> **Note:** In the production deployment, the database was seeded using the `TestDataSeeder` (or `DbInitializer`) to provide these demo accounts.
 
-```bash
-cd Assignment_Submission_Management_System
-dotnet run --seed   # If you have a custom seed command
-```
 
-Or uncomment the `DbInitializer.InitializeAsync(dbContext);` call in `Program.cs`.
 
----
-
-## Running Tests
+##  Running Tests
 
 The test project (`Assignment_Submission_Management_System.Tests`) contains both unit and integration tests.
 
@@ -373,7 +386,7 @@ The test suite covers:
 - **Mocking** – Used for external dependencies
 - **In‑memory database** – Used for fast, isolated integration tests
 
----
+
 
 ## Demo Credentials
 
@@ -385,9 +398,9 @@ The test suite covers:
 
 > These credentials are for **testing and evaluation purposes only**. Change them in production.
 
----
 
-## Assumptions
+
+##  Assumptions
 
 The following assumptions were made during development to meet the project requirements:
 
@@ -402,7 +415,7 @@ The following assumptions were made during development to meet the project requi
 - When an enrollment request is approved, a record is automatically added to `StudentClass`.
 - Admin can approve/reject requests via the dedicated admin panel.
 
----
+
 
 ## Known Limitations
 
@@ -413,7 +426,7 @@ The following assumptions were made during development to meet the project requi
 - The frontend is **not fully responsive** on all mobile devices (optimized for desktop/tablet).
 - No **real‑time notifications** (SignalR not implemented).
 
----
+
 
 ## Future Improvements
 
@@ -426,9 +439,9 @@ The following assumptions were made during development to meet the project requi
 - **Re‑submission** – Allow multiple submissions with version history.
 - **API versioning** – Support multiple API versions.
 
----
 
-## Ok Final Checklist
+
+## Final Checklist
 
 - [x] Repository link is accessible
 - [x] Frontend and backend are both included
@@ -439,19 +452,29 @@ The following assumptions were made during development to meet the project requi
 - [x] Important business rules are implemented and tested
 - [x] No real secrets or credentials are committed to the repository
 
----
 
-##  License
+
+## Live Deployment
+
+| Service | URL |
+|---------|-----|
+| **Frontend** | https://assignment-submission-management-sy-xi.vercel.app |
+| **Backend API (Swagger)** | https://assignment-submission-management-system-qcoj.onrender.com/swagger/index.html |
+| **GitHub Repository** | https://github.com/Asif3359/Assignment_Submission_Management_System |
+
+
+
+## License
 
 This project is developed as part of a recruitment assignment for **OnnoRokom Projukti Limited**. All rights reserved.
 
----
+
 
 ## Contributors
 
-- [Asif Ahammed](https://github.com/Asif359)
+- [Asif Ahammed](https://github.com/Asif3359)
 
----
+
 
 ## Contact
 
@@ -459,5 +482,3 @@ For any issues regarding the submission, please contact:
 
 **Email:** asifahammednishst@gmail.com
 
-
-<!-- postgresql://neondb_owner:xxxxxxx@xxxxxxxx/neondb?sslmode=require -->
