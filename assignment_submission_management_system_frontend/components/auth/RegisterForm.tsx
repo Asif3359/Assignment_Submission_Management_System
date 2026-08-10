@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +12,7 @@ import { Field, FieldLabel, FieldContent, FieldError } from '@/components/ui/fie
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRegister } from '@/hooks/useRegister';
 import { toast } from 'sonner';
+import { Eye, EyeOff } from 'lucide-react';
 
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -24,6 +26,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterForm() {
   const { register: registerUser, isLoading } = useRegister();
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     control,
@@ -81,7 +84,24 @@ export function RegisterForm() {
           <Field>
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <FieldContent>
-              <Input id="password" placeholder="••••••••" type="password" {...register('password')} />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  {...register('password')}
+                  className="pr-10"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
+                </Button>
+              </div>
               {errors.password && <FieldError>{errors.password.message}</FieldError>}
             </FieldContent>
           </Field>
@@ -99,6 +119,7 @@ export function RegisterForm() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Student">Student</SelectItem>
+                      {/* Uncomment below if you want to allow Teacher/Admin registration */}
                       {/* <SelectItem value="Teacher">Teacher</SelectItem>
                       <SelectItem value="Admin">Admin</SelectItem> */}
                     </SelectContent>
