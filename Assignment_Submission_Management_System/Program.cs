@@ -129,7 +129,7 @@ namespace Assignment_Submission_Management_System
 
             // ---- Build the app ----
             var app = builder.Build();
-            app.UseCors("AllowAll");
+            app.UseCors("AllowFrontend");
 
             // ---- Configure the HTTP request pipeline ----
             var enableSwagger = builder.Configuration.GetValue<bool>("EnableSwagger", false);
