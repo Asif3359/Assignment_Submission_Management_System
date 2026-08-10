@@ -262,11 +262,11 @@ cp .env.local.example .env
 
 ```env
 # Database (PostgreSQL)
-DB_HOST=localhost
-DB_PORT=5432
+DB_HOST=localhost   #(fixed for dev)
+DB_PORT=5432        #(fixed for dev)
 DB_NAME=assignment_db
 DB_USER=postgres
-DB_PASSWORD=your_password
+DB_PASSWORD=postgres
 
 # JWT Settings
 JWT_SECRET=your_super_secret_key_here
@@ -276,7 +276,7 @@ JWT_AUDIENCE=localhost
 
 #### Frontend Environment Variables
 
-Create `.env.local` inside the frontend folder:
+Create `.env` inside the frontend folder:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
@@ -294,10 +294,6 @@ cd Assignment_Submission_Management_System
 docker compose up -d --build
 ```
 
-```bash
-cd assignment_submission_management_system_frontend
-npm run dev 
-```
 
 This starts:
 - **PostgreSQL** on port `5432`
@@ -354,7 +350,7 @@ The system includes a **data seeder** that runs automatically on first startup w
 - **Student**: `student@example.com` / `Student@123`
 - Sample classes, subjects, assignments, and submissions
 
-> **Note:** In the production deployment, the database was seeded using the `TestDataSeeder` (or `DbInitializer`) to provide these demo accounts.
+> **Note:** In the Development/production deployment, the database was seeded using the `TestDataSeeder` (or `DbInitializer`) to provide these demo accounts.
 
 
 
@@ -434,7 +430,7 @@ The following assumptions were made during development to meet the project requi
 - **Email notifications** – Notify students when assignments are published or graded.
 - **Pagination & sorting** – Full pagination and filtering on all list endpoints.
 - **Soft delete** – Implement soft delete for better data retention.
-- **Responsive design** – Improve mobile responsiveness.
+- **Responsive design** – Improve mobile responsiveness (Convert apk ).
 - **Real‑time notifications** – Use SignalR for live updates.
 - **Re‑submission** – Allow multiple submissions with version history.
 - **API versioning** – Support multiple API versions.
@@ -478,7 +474,7 @@ This project is developed as part of a recruitment assignment for **OnnoRokom Pr
 
 ## Contact
 
-For any issues regarding the submission, please contact:
+For any issues please contact:
 
 **Email:** asifahammednishst@gmail.com
 
